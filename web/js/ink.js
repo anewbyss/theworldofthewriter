@@ -94,9 +94,15 @@
       if (!inkStrokes.length) { WOW.toast("Write something new on the page first."); return; }
       try {
         // Reads on this device; your handwriting profile picks the likeliest alternative and applies your fixes.
-        const cands = await WOW.hand.readStrokes(inkStrokes);
-        if (cands.length) onText && onText(WOW.hand.finish(cands));
-        else WOW.toast("Couldn't read that — try writing a little larger.");
+        // Tables, checkboxes and drawings are found first; each table cell is read on its own.
+        const res = await WOW.inkLayout.read(inkStrokes, async (ss) => {
+          const cands = await WOW.hand.readStrokes(ss);
+          return cands.length ? WOW.hand.finish(cands) : "";
+        });
+        if (res.text) {
+          onText && onText(res.text);
+          if (res.special) WOW.toast("Converted. Also found " + WOW.inkLayout.describe(res.found) + ".");
+        } else WOW.toast("Couldn't read that — try writing a little larger.");
       } catch (e) {
         console.warn(e);
         WOW.toast("Handwriting recognition isn't available for this language/device.");

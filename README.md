@@ -18,6 +18,7 @@ WOW Brainstorm contains **no generative AI** — no AI writing, no AI images, no
 - **Character images** are simple portraits you build yourself from shapes (build, hair or head covering, skin tone, aura, emblem). They're placeholders. Sketch your real designs on an Ink page.
 - **The originality checker** is a word-overlap formula you can read in `web/js/originality.js`. It compares your text with a hand-curated list of about 80 well-known tropes and with your own entries, then shows exactly which words matched.
 - **Handwriting-to-text** uses Apple's on-device Vision text recognition on iPad. In the browser it uses the built-in Handwriting Recognition API. Both are character recognition, like scanning a page. Nothing is written for you.
+- **Tables, checkboxes and drawings** on an ink page are found with plain geometry before reading (`web/js/inklayout.js` and `InkLayout.swift`): a grid you draw becomes a Markdown table with each cell read on its own, small squares become `- [ ]` or `- [x]` items, and large sketches are noted as `[drawing]` instead of being misread as letters.
 - **The handwriting test** tunes that recognition to you with plain word matching you can read in `web/js/handwriting.js` and `HandwritingTest.swift`: it compares what you copied with what was read, and keeps fixes you can see and edit.
 - **Spark dice** are old-fashioned random tables, like a tabletop game's. They give you prompts, never prose.
 

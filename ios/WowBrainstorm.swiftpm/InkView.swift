@@ -145,9 +145,21 @@ struct InkPageView: View {
         let words = Handwriting.vocabulary(store, profile)
         let known = Set(words.map { $0.lowercased() })
         let pairs = Handwriting.fixPairs(profile)
+        let page = drawing, plainOnly = underlay != nil
         DispatchQueue.global(qos: .userInitiated).async {
-            let cands = Handwriting.read(cg, language: lang, customWords: words)
-            let text = cands.isEmpty ? "" : Handwriting.finish(cands, known: known, pairs: pairs)
+            // Tables, checkboxes and drawings are found first and each table cell is read on its own.
+            // Pages with an imported picture underneath are read whole.
+            let layout: (text: String, found: InkLayout.Found)? = plainOnly ? nil : InkLayout.read(page, reader: { strokes in
+                guard let img = InkLayout.image(strokes) else { return "" }
+                let c = Handwriting.read(img, language: lang, customWords: words)
+                return c.isEmpty ? "" : Handwriting.finish(c, known: known, pairs: pairs)
+            })
+            let text: String
+            if let layout = layout { text = layout.text } else {
+                let cands = Handwriting.read(cg, language: lang, customWords: words)
+                text = cands.isEmpty ? "" : Handwriting.finish(cands, known: known, pairs: pairs)
+            }
+            let extra = layout.map { " Also found " + $0.found.description + "." } ?? ""
             DispatchQueue.main.async {
                 recognizing = false
                 if text.isEmpty {
@@ -155,7 +167,7 @@ struct InkPageView: View {
                 } else {
                     let current = store.value(col, id, "text").string ?? ""
                     store.update(col, id, "text", .string(current.isEmpty ? text : current + "\n" + text))
-                    message = "Converted and added to this page's Text: “\(text.prefix(80))”"
+                    message = "Converted and added to this page's Text: “\(text.prefix(80))”" + extra
                 }
             }
         }
