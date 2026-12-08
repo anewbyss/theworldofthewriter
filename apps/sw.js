@@ -1,7 +1,7 @@
 // Keeps Agenda Desk and Ink to Text working offline. App files: network first, cache as fallback
 // (so updates arrive when online). Fonts and the PDF reader from their CDNs: cache first.
 // Imported photos ("_blob/<id>") are served from this device's IndexedDB.
-const CACHE = "inkdesk-v1";
+const CACHE = "inkdesk-v2";
 const CORE = ["./", "index.html", "standalone.js", "agenda-desk/", "agenda-desk/index.html", "agenda-desk/ink.html", "ink-to-text/", "ink-to-text/index.html"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(

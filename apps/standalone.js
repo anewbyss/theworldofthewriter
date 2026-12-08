@@ -166,7 +166,8 @@
 <p id="sa-note" hidden></p>
 <input id="sa-key" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Anthropic API key">
 <div class="r"><button class="p" type="button" id="sa-save">Save key</button><button type="button" id="sa-del">Remove key</button><button type="button" id="sa-close">Close</button></div>`;
-    document.body.append(b, d);
+    // A page can keep its own button for this (data-no-reader); the panel is still available.
+    if (document.documentElement.hasAttribute('data-no-reader')) document.body.append(d); else document.body.append(b, d);
     const k = d.querySelector('#sa-key'); k.value = has ? '••••••••••••' : '';
     b.onclick = () => d.showModal ? d.showModal() : d.setAttribute('open', '');
     d.querySelector('#sa-close').onclick = () => d.close();
