@@ -39,6 +39,9 @@ struct InkPageView: View {
                     .tint(.wowGold)
                     .foregroundColor(.wowVioletDeep)
                     .disabled(recognizing)
+                NavigationLink(value: Route.handwritingTest) {
+                    Label(Handwriting.profile(store) == nil ? "Tune to my writing" : "My handwriting", systemImage: "person.text.rectangle")
+                }
                 Button(role: .destructive) {
                     drawing = PKDrawing()
                     underlay = nil
@@ -137,20 +140,14 @@ struct InkPageView: View {
         recognizing = true
         message = nil
         let lang = language
+        // The handwriting profile: names from this world and the writer's words as hints, then their fixes.
+        let profile = Handwriting.profile(store)
+        let words = Handwriting.vocabulary(store, profile)
+        let known = Set(words.map { $0.lowercased() })
+        let pairs = Handwriting.fixPairs(profile)
         DispatchQueue.global(qos: .userInitiated).async {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.recognitionLanguages = [lang]
-            let handler = VNImageRequestHandler(cgImage: cg, options: [:])
-            var text = ""
-            do {
-                try handler.perform([request])
-                let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
-                text = observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
-            } catch {
-                text = ""
-            }
+            let cands = Handwriting.read(cg, language: lang, customWords: words)
+            let text = cands.isEmpty ? "" : Handwriting.finish(cands, known: known, pairs: pairs)
             DispatchQueue.main.async {
                 recognizing = false
                 if text.isEmpty {

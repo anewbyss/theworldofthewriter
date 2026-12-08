@@ -3,7 +3,7 @@
   const { h, store, views } = WOW;
 
   const NAV = [
-    ["Write", [["#/", "🏠", "Home"], ["#/characters", "👤", "Characters", "characters"], ["#/storylines", "🧭", "Storylines", "storylines"], ["#/works", "📚", "Books & Media", "works"], ["#/notes", "✍️", "Ink Pages", "notes"]]],
+    ["Write", [["#/", "🏠", "Home"], ["#/characters", "👤", "Characters", "characters"], ["#/storylines", "🧭", "Storylines", "storylines"], ["#/works", "📚", "Books & Media", "works"], ["#/notes", "✍️", "Ink Pages", "notes"], ["#/handtest", "🖋️", "Handwriting test"]]],
     ["Beings", [["#/species", "🐾", "Species", "species"], ["#/pets", "🐕", "Pets & Companions", "pets"]]],
     ["Powers", [["#/abilities", "✨", "Abilities", "abilities"], ["#/powerSystems", "⚡", "Power Systems", "powerSystems"], ["#/gear", "🗡️", "Gear & Artifacts", "gear"], ["#/curses", "🕸", "Curses", "curses"], ["#/blessings", "🌟", "Blessings", "blessings"], ["#/origins", "🌱", "Origins", "origins"]]],
     ["Bloodlines", [["#/lineages", "🌳", "Lineages & Families", "lineages"], ["#/bonds", "🤝", "Family & Bonds", "bonds"], ["#/traits", "🧬", "Heredity Traits", "traits"], ["#/offspring", "👶", "Offspring Calculator"]]],
@@ -48,6 +48,7 @@
     else if (parts[0] === "lore") node = views.lore(parts[1]);
     else if (parts[0] === "timeatlas") node = views.timeatlas(params);
     else if (parts[0] === "write") node = views.write(parts[1]);
+    else if (parts[0] === "handtest") node = views.handtest();
     else if (parts[0] === "economy") node = views.economy(params);
     else if (parts[0] === "lands") node = parts[1] ? views.land(parts[1]) : views.lands();
     else if (parts[0] === "coverage") node = views.coverage();

@@ -93,18 +93,9 @@
       const inkStrokes = strokes.filter((s) => !s.erase && s.points.length > 1);
       if (!inkStrokes.length) { WOW.toast("Write something new on the page first."); return; }
       try {
-        const recognizer = await navigator.createHandwritingRecognizer({ languages: ["en"] });
-        const drawing = recognizer.startDrawing({ recognitionType: "text", inputType: "stylus" });
-        const t0 = inkStrokes[0].points[0].t;
-        for (const s of inkStrokes) {
-          const stroke = new window.HandwritingStroke();
-          for (const p of s.points) stroke.addPoint({ x: p.x, y: p.y, t: p.t - t0 });
-          drawing.addStroke(stroke);
-        }
-        const predictions = await drawing.getPrediction();
-        drawing.clear();
-        recognizer.finish();
-        if (predictions && predictions[0]) onText && onText(predictions[0].text);
+        // Reads on this device; your handwriting profile picks the likeliest alternative and applies your fixes.
+        const cands = await WOW.hand.readStrokes(inkStrokes);
+        if (cands.length) onText && onText(WOW.hand.finish(cands));
         else WOW.toast("Couldn't read that — try writing a little larger.");
       } catch (e) {
         console.warn(e);
@@ -129,6 +120,7 @@
       h("button.ghost.small", { type: "button", onclick: () => { strokes.pop(); redraw(); save(); } }, "Undo"),
       h("button.ghost.small", { type: "button", onclick: () => { if (confirm("Clear this page?")) { strokes = []; base = null; redraw(); save(); } } }, "Clear"),
       h("span", { style: { flex: 1 } }),
+      h("a.small", { href: "#/handtest", title: "Teach Convert to text your handwriting" }, WOW.hand && WOW.hand.profile() ? "My handwriting" : "Tune to my writing"),
       h("button.gold.small", { type: "button", onclick: recognise }, "Convert to text"));
 
     const wrap = h("div.ink-wrap", tools, canvas);
