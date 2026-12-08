@@ -166,3 +166,7 @@ That regenerates `web/js/reference-data.js` and `ios/WowBrainstorm.swiftpm/Refer
 ## A note on care
 
 The atlas and styles are **starting points, not authorities**. Many stories, designs and ceremonies belong to specific communities and aren't public domain. The care notes say where. Read work by people from those cultures, credit your sources in the Research Pool, and ask permission when in doubt.
+
+## Agenda Desk and Ink to Text (`apps/`)
+
+Standalone copies of two companion apps, served at `/apps/`: **Agenda Desk** (meeting notes to a timed agenda, with Ink to Text as a tab) and **Ink to Text** (a handwriting notebook). They run in any browser with no account: notebooks, notes and imported photos stay on the device (IndexedDB), downloads are saved by the browser, and both work offline once opened. Typing up handwritten pages is optional and uses the person's own Anthropic API key, kept only in their browser (Reader settings); Apple Pencil Scribble works in every text box. `apps/standalone.js` provides the runtime and `apps/build.py` rebuilds the pages from their sources.
