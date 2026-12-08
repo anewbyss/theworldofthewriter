@@ -21,6 +21,7 @@ enum SidebarItem: Hashable {
     case timeAtlas
     case lands
     case economy
+    case handwritingTest
 }
 
 struct ContentView: View {
@@ -40,6 +41,7 @@ struct ContentView: View {
                     collectionRow("storylines")
                     collectionRow("works")
                     collectionRow("notes")
+                    row(.handwritingTest, "Handwriting test", "pencil.line")
                 } header: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("WOW Brainstorm").font(.system(.title2, design: .serif).weight(.bold)).foregroundColor(.wowGoldDeep)
@@ -174,6 +176,7 @@ struct ContentView: View {
         case .timeAtlas: TimeAtlasView()
         case .lands: LandsView()
         case .economy: EconomyView()
+        case .handwritingTest: HandwritingTestView()
         }
     }
 }

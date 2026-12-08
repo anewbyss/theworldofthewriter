@@ -39,6 +39,9 @@ struct InkPageView: View {
                     .tint(.wowGold)
                     .foregroundColor(.wowVioletDeep)
                     .disabled(recognizing)
+                NavigationLink(value: Route.handwritingTest) {
+                    Label(Handwriting.profile(store) == nil ? "Tune to my writing" : "My handwriting", systemImage: "person.text.rectangle")
+                }
                 Button(role: .destructive) {
                     drawing = PKDrawing()
                     underlay = nil
@@ -137,20 +140,26 @@ struct InkPageView: View {
         recognizing = true
         message = nil
         let lang = language
+        // The handwriting profile: names from this world and the writer's words as hints, then their fixes.
+        let profile = Handwriting.profile(store)
+        let words = Handwriting.vocabulary(store, profile)
+        let known = Set(words.map { $0.lowercased() })
+        let pairs = Handwriting.fixPairs(profile)
+        let page = drawing, plainOnly = underlay != nil
         DispatchQueue.global(qos: .userInitiated).async {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.recognitionLanguages = [lang]
-            let handler = VNImageRequestHandler(cgImage: cg, options: [:])
-            var text = ""
-            do {
-                try handler.perform([request])
-                let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
-                text = observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
-            } catch {
-                text = ""
+            // Tables, checkboxes and drawings are found first and each table cell is read on its own.
+            // Pages with an imported picture underneath are read whole.
+            let layout: (text: String, found: InkLayout.Found)? = plainOnly ? nil : InkLayout.read(page, reader: { strokes in
+                guard let img = InkLayout.image(strokes) else { return "" }
+                let c = Handwriting.read(img, language: lang, customWords: words)
+                return c.isEmpty ? "" : Handwriting.finish(c, known: known, pairs: pairs)
+            })
+            let text: String
+            if let layout = layout { text = layout.text } else {
+                let cands = Handwriting.read(cg, language: lang, customWords: words)
+                text = cands.isEmpty ? "" : Handwriting.finish(cands, known: known, pairs: pairs)
             }
+            let extra = layout.map { " Also found " + $0.found.description + "." } ?? ""
             DispatchQueue.main.async {
                 recognizing = false
                 if text.isEmpty {
@@ -158,7 +167,7 @@ struct InkPageView: View {
                 } else {
                     let current = store.value(col, id, "text").string ?? ""
                     store.update(col, id, "text", .string(current.isEmpty ? text : current + "\n" + text))
-                    message = "Converted and added to this page's Text: “\(text.prefix(80))”"
+                    message = "Converted and added to this page's Text: “\(text.prefix(80))”" + extra
                 }
             }
         }

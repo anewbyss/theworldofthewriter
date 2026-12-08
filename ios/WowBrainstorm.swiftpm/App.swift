@@ -31,6 +31,7 @@ enum Route: Hashable {
     case offspring(String)
     case tag(String)
     case land(String)
+    case handwritingTest
 }
 
 final class Router: ObservableObject {
@@ -55,6 +56,7 @@ extension View {
             case .culture(let id): CultureDetailView(cultureID: id)
             case .breakdown(let id): BreakdownView(id: id)
             case .ink(let col, let id, let key): InkPageView(col: col, id: id, key: key)
+            case .handwritingTest: HandwritingTestView()
             }
         }
     }

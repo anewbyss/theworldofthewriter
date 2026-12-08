@@ -18,6 +18,8 @@ WOW Brainstorm contains **no generative AI** — no AI writing, no AI images, no
 - **Character images** are simple portraits you build yourself from shapes (build, hair or head covering, skin tone, aura, emblem). They're placeholders. Sketch your real designs on an Ink page.
 - **The originality checker** is a word-overlap formula you can read in `web/js/originality.js`. It compares your text with a hand-curated list of about 80 well-known tropes and with your own entries, then shows exactly which words matched.
 - **Handwriting-to-text** uses Apple's on-device Vision text recognition on iPad. In the browser it uses the built-in Handwriting Recognition API. Both are character recognition, like scanning a page. Nothing is written for you.
+- **Tables, checkboxes and drawings** on an ink page are found with plain geometry before reading (`web/js/inklayout.js` and `InkLayout.swift`): a grid you draw becomes a Markdown table with each cell read on its own, small squares become `- [ ]` or `- [x]` items, and large sketches are noted as `[drawing]` instead of being misread as letters.
+- **The handwriting test** tunes that recognition to you with plain word matching you can read in `web/js/handwriting.js` and `HandwritingTest.swift`: it compares what you copied with what was read, and keeps fixes you can see and edit.
 - **Spark dice** are old-fashioned random tables, like a tabletop game's. They give you prompts, never prose.
 
 ## What's inside
@@ -101,6 +103,10 @@ WOW Brainstorm contains **no generative AI** — no AI writing, no AI images, no
 - **World coverage & gaps**: which regions, faith families, language families and power concepts your world draws on. It also spots **natural gaps** along 29 real contact zones (Silk Roads, Indian Ocean monsoon world, Trans-Saharan routes, the Atlantic world, Austronesian voyaging, Manila galleons, indenture, the Great Migration, the Underground Railroad, Return to Africa, the Haitian Revolution, Windrush, diasporas and more), each with a story hook.
 - **Research Pool**: books, conversations, archives, music and places, with a field for permissions and cultural care.
 - **Ink Pages**: handwrite with Apple Pencil, a stylus, a finger or a mouse, then convert to text.
+- **Handwriting test**: copy six short lines (the last uses names from your own world) and see how well your device reads your writing: a score, every misread word, and the letters it mixes up. It then keeps a **handwriting profile** that Convert to text uses from then on:
+  - **Fixes**: misreads it learned, such as "quiek → quick". They're swapped back after every conversion, and you can remove or add them by hand.
+  - **Words to expect**: the names of your characters, places, peoples and more are given to the recognizer as hints automatically, plus any words you add.
+  - The profile is saved in Labels & Tags, so backups carry it between the web and iPad apps. The web test needs a browser with handwriting recognition (Chrome or Edge on a computer or Android); on iPad, take it in the iPad app.
 - **Focus writing** (web): "Write from this" on the welcome screen and Home opens a clean writing page with the spark above a large text area, ready to type or Scribble into with Apple Pencil, with autosave and a word count. Any Ink Page opens it with **📝 Focus writing**.
 - **Timeline & continuity**: one in-world timeline across every work. The checker flags problems like a character appearing after their death with no return event, a birth after earlier appearances, or a work missing from a character's appearances. It also flags duplicate names and abilities nobody holds.
 - **Connection web**: a graph of the relationships you define, plus the links implied by references.
@@ -160,3 +166,7 @@ That regenerates `web/js/reference-data.js` and `ios/WowBrainstorm.swiftpm/Refer
 ## A note on care
 
 The atlas and styles are **starting points, not authorities**. Many stories, designs and ceremonies belong to specific communities and aren't public domain. The care notes say where. Read work by people from those cultures, credit your sources in the Research Pool, and ask permission when in doubt.
+
+## Agenda Desk and Ink to Text (`apps/`)
+
+Standalone copies of two companion apps, served at `/apps/`: **Agenda Desk** (meeting notes to a timed agenda, with Ink to Text as a tab) and **Ink to Text** (a handwriting notebook). They run in any browser with no account: notebooks, notes and imported photos stay on the device (IndexedDB), downloads are saved by the browser, and both work offline once opened. Typing up handwritten pages is optional and uses the person's own Anthropic API key, kept only in their browser (Reader settings); Apple Pencil Scribble works in every text box. `apps/standalone.js` provides the runtime and `apps/build.py` rebuilds the pages from their sources.
